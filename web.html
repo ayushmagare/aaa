@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Website That Fights Back</title>
+  <style>
+    :root {
+      --bg1: #0f0f1f;
+      --bg2: #3b0f5f;
+      --accent: #ff4fd8;
+      --accent2: #4ef7ff;
+      --accent3: #ffe866;
+      --text: #fef7ff;
+      --muted: #d8b4ff;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { margin: 0; min-height: 100%; }
+    body {
+      font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+      color: var(--text);
+      background: linear-gradient(135deg, var(--bg1), var(--bg2), #ff4d4f, #4ef7ff);
+      background-size: 400% 400%;
+      animation: gradientShift 8s ease infinite;
+      overflow-x: hidden;
+      padding: 18px;
+      cursor: crosshair;
+      transition: filter 0.2s ease, background 0.7s ease;
+    }
+
+    body.shake { animation: bodyShake 0.18s linear infinite; }
+    body.glitch { filter: hue-rotate(45deg) saturate(2); }
+    body.rainbow { background: linear-gradient(45deg, #ff4fd8, #4ef7ff, #ffe866, #7bff8d, #ff7a4d); background-size: 600% 600%; animation: gradientShift 3s linear infinite; }
+    body.theme-2 { --bg1:#0d1b2a; --bg2:#1b4332; --accent:#9d4edd; --accent2:#80ffdb; --accent3:#ffd166; --text:#f6f1ff; --muted:#bde0fe; }
+    body.theme-3 { --bg1:#2b0a1c; --bg2:#5d2e8c; --accent:#ff6f91; --accent2:#9b5de5; --accent3:#00f5d4; --text:#fff7f7; --muted:#f4c1d7; }
+
+    .page {
+      position: relative;
+      max-width: 1150px;
+      margin: 0 auto;
+      padding-bottom: 140px;
+    }
+
+    .panel {
+      position: relative;
+      background: rgba(8, 8, 15, 0.78);
+      border: 1px solid rgba(255,255,255,0.2);
+      border-radius: 28px;
+      padding: 24px;
+      margin-bottom: 18px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.35);
+      backdrop-filter: blur(12px);
+      overflow: hidden;
+      transform-style: preserve-3d;
+    }
+
+    .panel::before {
+      content: "";
+      position: absolute;
+      inset: -2px;
+      background: linear-gradient(120deg, rgba(255,255,255,0.16), transparent, rgba(255,255,255,0.1));
+      pointer-events: none;
+      mix-blend-mode: screen;
+    }
+
+    h1, h2, h3 { margin: 0 0 10px; }
+    h1 { font-size: clamp(1.8rem, 4vw, 3.2rem); }
+    p { line-height: 1.7; margin: 0 0 12px; }
+    .muted { color: var(--muted); }
+
+    .hero {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 20px;
+      align-items: center;
+    }
+
+    .toolbar { display:flex; flex-wrap:wrap; gap:10px; margin-top:16px; }
+
+    .big-btn, .option-btn {
+      border: none;
+      padding: 12px 14px;
+      border-radius: 999px;
+      font: inherit;
+      cursor: pointer;
+      background: linear-gradient(90deg, var(--accent), var(--accent2), var(--accent3));
+      color: #080811;
+      font-weight: 800;
+      box-shadow: 0 12px 25px rgba(0,0,0,0.24);
+      transition: transform 0.15s ease, box-shadow 0.2s ease, filter 0.2s ease;
+    }
+
+    .big-btn:hover, .option-btn:hover { transform: translateY(-2px) rotate(-1deg) scale(1.02); }
+    .big-btn:active, .option-btn:active { transform: scale(0.96); }
+    .option-btn { padding: 10px 12px; font-size: 0.9rem; background: rgba(255,255,255,0.12); color: var(--text); border: 1px solid rgba(255,255,255,0.2); }
+
+    .status-box, .meter, .easter, .mini-card, .control-grid, .tag-cloud {
+      background: rgba(255,255,255,0.09);
+      border: 1px solid rgba(255,255,255,0.15);
+      border-radius: 18px;
+      padding: 14px;
+      position: relative;
+    }
+
+    .meter {
+      margin-top: 10px;
+      font-family: "Courier New", monospace;
+      font-size: 0.9rem;
+      overflow: hidden;
+    }
+
+    .meter-bar {
+      height: 10px;
+      border-radius: 999px;
+      margin-top: 8px;
+      background: linear-gradient(90deg, var(--accent), var(--accent2), var(--accent3));
+      width: 0%;
+      transition: width 0.25s ease;
+    }
+
+    .control-grid {
+      display:grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap:10px;
+      margin-top: 12px;
+    }
+
+    .tag-cloud { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
+    .tag-cloud span {
+      padding: 7px 10px; border-radius: 999px; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.16); font-size: 0.84rem; }
+
+    .trails { position: fixed; inset: 0; pointer-events: none; z-index: 40; }
+    .trail {
+      position: absolute;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: radial-gradient(circle, white, transparent 70%);
+      opacity: 0.7;
+      animation: trailFade 0.8s ease forwards;
+      mix-blend-mode: screen;
+    }
+
+    .floating {
+      position: absolute;
+      font-family: "Courier New", monospace;
+      font-size: 0.8rem;
+      color: white;
+      pointer-events: none;
+      opacity: 0;
+      animation: pop 1.2s ease forwards;
+      user-select: none;
+      z-index: 30;
+    }
+
+    .glitch-text {
+      display: inline-block;
+      animation: glitchShift 0.22s steps(2, end) infinite;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+    }
+
+    .confetti {
+      position: fixed;
+      width: 10px;
+      height: 18px;
+      border-radius: 2px;
+      pointer-events: none;
+      z-index: 80;
+      animation: confettiFall 1.3s cubic-bezier(.2,.9,.2,1) forwards;
+    }
+
+    .loading-screen {
+      position: fixed;
+      inset: 0;
+      background: #04050a;
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 200;
+      opacity: 1;
+      transition: opacity 0.6s ease;
+      font-family: "Courier New", monospace;
+      text-align: center;
+      padding: 24px;
+    }
+
+    .loading-screen.hidden { opacity: 0; pointer-events: none; }
+
+    .loading-box {
+      max-width: 560px;
+      width: 100%;
+      padding: 24px;
+      border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 24px;
+      background: rgba(255,255,255,0.06);
+      box-shadow: 0 20px 40px rgba(0,0,0,0.35);
+      backdrop-filter: blur(8px);
+    }
+
+    .loader-bar {
+      margin-top: 14px;
+      height: 10px;
+      width: 100%;
+      background: rgba(255,255,255,0.1);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .loader-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), var(--accent2), var(--accent3));
+      transition: width 0.3s ease;
+    }
+
+    .orb {
+      position: fixed;
+      width: 86px;
+      height: 86px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.86), rgba(255,255,255,0.1) 40%, transparent 70%);
+      border: 1px solid rgba(255,255,255,0.25);
+      pointer-events: none;
+      z-index: 25;
+      box-shadow: 0 0 28px rgba(255,255,255,0.16);
+      animation: floatOrb 2.8s ease-in-out infinite;
+    }
+
+    .orb::after {
+      content: attr(data-label);
+      position: absolute;
+      inset: 0;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-size:0.68rem;
+      font-family: "Courier New", monospace;
+      text-transform: uppercase;
+      color:white;
+      text-align:center;
+      padding:8px;
+    }
+
+    .wobble { animation: wobble 0.8s ease-in-out infinite alternate; }
+    .shake-el { animation: shakeEl 0.16s linear infinite; }
+
+    @keyframes gradientShift {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    @keyframes bodyShake {
+      0%, 100% { transform: translate(0,0); }
+      25% { transform: translate(-2px,1px); }
+      50% { transform: translate(2px,-1px); }
+      75% { transform: translate(-1px,2px); }
+    }
+
+    @keyframes trailFade { from { opacity: 0.9; transform: scale(1); } to { opacity: 0; transform: scale(0.2); } }
+    @keyframes pop { 0% { opacity: 0; transform: translateY(8px) scale(0.95); } 40% { opacity: 1; transform: translateY(-4px) scale(1.05); } 100% { opacity: 0; transform: translateY(-18px) scale(0.8); } }
+    @keyframes confettiFall { 0% { transform: translate3d(0,0,0) rotate(0deg); opacity: 1; } 100% { transform: translate3d(var(--x), 120vh, 0) rotate(720deg); opacity: 0; } }
+    @keyframes wobble { from { transform: rotate(-2deg) translateY(0); } to { transform: rotate(2deg) translateY(-3px); } }
+    @keyframes shakeEl { 0%, 100% { transform: translate(0,0); } 25% { transform: translate(-3px,1px); } 50% { transform: translate(3px,-2px); } 75% { transform: translate(-1px,2px); } }
+    @keyframes glitchShift { 0% { transform: translate(0,0); } 20% { transform: translate(-1px,1px); } 40% { transform: translate(1px,-1px); } 60% { transform: translate(-1px,-1px); } 80% { transform: translate(1px,1px); } 100% { transform: translate(0,0); } }
+    @keyframes floatOrb { 0%,100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-8px) scale(1.04); } }
+
+    @media (max-width: 760px) {
+      .hero { grid-template-columns: 1fr; }
+      .panel { padding: 18px; }
+      .control-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="loading-screen" id="loadingScreen">
+    <div class="loading-box">
+      <h2>Initializing the absolutely necessary chaos</h2>
+      <p class="muted" id="loadingText">Loading emotional support nonsense...</p>
+      <div class="loader-bar"><div class="loader-fill" id="loaderFill"></div></div>
+    </div>
+  </div>
+
+  <div class="trails" id="trails"></div>
+
+  <div class="page">
+    <div class="panel hero">
+      <div>
+        <h1 class="glitch-text">The Website That Fights Back</h1>
+        <p>It has opinions. It has a grievance. It also has a very aggressive button and a suspicious amount of confidence for a thing made of divs.</p>
+        <div class="toolbar">
+          <button class="big-btn" id="mainBtn">PRESS ME IF YOU DARE</button>
+          <button class="big-btn" id="secondaryBtn" style="background:linear-gradient(90deg,#fff,#ffd0e8,#b6f8ff);">Also press me</button>
+        </div>
+      </div>
+      <div class="status-box">
+        <h3>Chaos Meter</h3>
+        <div id="chaosText">Current level: 0 / 100</div>
+        <div class="meter"><div class="meter-bar" id="meterBar"></div></div>
+        <p class="muted" id="statusLine">The page is behaving with professional restraint.</p>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>Interaction controls</h2>
+      <div class="control-grid">
+        <button class="option-btn" data-action="theme">Switch vibe</button>
+        <button class="option-btn" data-action="rainbow">Unleash rainbow</button>
+        <button class="option-btn" data-action="orb">Summon orb</button>
+        <button class="option-btn" data-action="quote">Shuffle copy</button>
+        <button class="option-btn" data-action="surprise">Make it worse</button>
+        <button class="option-btn" data-action="reset">Reset the nonsense</button>
+      </div>
+      <div class="tag-cloud" id="tagCloud">
+        <span>chaotic</span><span>dramatic</span><span>overconfident</span><span>glittered</span>
+      </div>
+      <p class="muted" id="copyLine">The interface is currently being dramatic in a way that feels personal.</p>
+    </div>
+
+    <div class="panel">
+      <h2>Important warnings</h2>
+      <p>Hovering will make the page feel judged. Scrolling will make it less patient. Clicking will likely cause a minor emotional incident.</p>
+      <div class="mini-card" id="easterOne"><strong>Secret One:</strong> click the button three times quickly. The site will become briefly convinced it is in charge.</div>
+      <div class="mini-card" id="easterTwo" style="margin-top:10px;"><strong>Secret Two:</strong> type <span class="glitch-text">arrow arrow down down</span> on your keyboard. The page will start acting like it has a theme song.</div>
+      <div class="mini-card" id="easterThree" style="margin-top:10px;"><strong>Secret Three:</strong> scroll all the way down and then back up. It will confess something deeply unhelpful.</div>
+    </div>
+
+    <div class="panel">
+      <h2>Random nonsense</h2>
+      <p id="nonsenseText">This section is here to remind you that the internet is a place where nobody is fully in control.</p>
+      <div class="mini-card" id="wildCard">A floating thought appears. Sometimes it is useful. Sometimes it is a lie.</div>
+    </div>
+  </div>
+
+  <script>
+    const body = document.body;
+    const loadingScreen = document.getElementById('loadingScreen');
+    const loadingText = document.getElementById('loadingText');
+    const loaderFill = document.getElementById('loaderFill');
+    const chaosText = document.getElementById('chaosText');
+    const meterBar = document.getElementById('meterBar');
+    const statusLine = document.getElementById('statusLine');
+    const copyLine = document.getElementById('copyLine');
+    const nonsenseText = document.getElementById('nonsenseText');
+    const wildCard = document.getElementById('wildCard');
+    const trails = document.getElementById('trails');
+    const mainBtn = document.getElementById('mainBtn');
+    const secondaryBtn = document.getElementById('secondaryBtn');
+    const tagCloud = document.getElementById('tagCloud');
+
+    let chaos = 0;
+    let clickStreak = 0;
+    let audioContext;
+    let themeIndex = 0;
+    let rainbowMode = false;
+
+    const themePalettes = [
+      { bg1:'#0f0f1f', bg2:'#3b0f5f', accent:'#ff4fd8', accent2:'#4ef7ff', accent3:'#ffe866' },
+      { bg1:'#0d1b2a', bg2:'#1b4332', accent:'#9d4edd', accent2:'#80ffdb', accent3:'#ffd166' },
+      { bg1:'#2b0a1c', bg2:'#5d2e8c', accent:'#ff6f91', accent2:'#9b5de5', accent3:'#00f5d4' }
+    ];
+
+    const quoteBank = [
+      'The interface is currently being dramatic in a way that feels personal.',
+      'This page has decided to become a tiny theater for your indecision.',
+      'Somewhere in the DOM, a tiny goblin is applauding.',
+      'You are not being watched. You are being considered.'
+    ];
+
+    function setChaos(amount) {
+      chaos = Math.min(100, Math.max(0, amount));
+      chaosText.textContent = `Current level: ${chaos} / 100`;
+      meterBar.style.width = `${chaos}%`;
+      statusLine.textContent = [
+        'The page is behaving with professional restraint.',
+        'The page is now a little too interested in you.',
+        'The page has become emotionally available.',
+        'The page has stopped pretending to be normal.',
+        'The page is now fully in its villain era.'
+      ][Math.min(4, Math.floor(chaos / 20))];
+    }
+
+    function playSound(type) {
+      if (!audioContext) {
+        audioContext = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioContext.state === 'suspended') audioContext.resume();
+      const now = audioContext.currentTime;
+      const osc = audioContext.createOscillator();
+      const gain = audioContext.createGain();
+      osc.connect(gain);
+      gain.connect(audioContext.destination);
+      osc.type = type === 'beep' ? 'square' : 'triangle';
+      osc.frequency.setValueAtTime(type === 'beep' ? 900 : 220, now);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(0.05, now + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.25);
+      osc.start(now);
+      osc.stop(now + 0.26);
+    }
+
+    function popText(x, y, text) {
+      const el = document.createElement('div');
+      el.className = 'floating';
+      el.textContent = text;
+      el.style.left = `${x}px`;
+      el.style.top = `${y}px`;
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 1000);
+    }
+
+    function createConfetti(x, y) {
+      for (let i = 0; i < 24; i++) {
+        const c = document.createElement('div');
+        c.className = 'confetti';
+        c.style.left = `${x}px`;
+        c.style.top = `${y}px`;
+        c.style.background = ['#ff4fd8', '#4ef7ff', '#ffe866', '#fff', '#ff7a4d'][i % 5];
+        c.style.setProperty('--x', `${(Math.random() - 0.5) * 140}px`);
+        document.body.appendChild(c);
+        setTimeout(() => c.remove(), 1300);
+      }
+    }
+
+    function createTrail(x, y) {
+      const t = document.createElement('div');
+      t.className = 'trail';
+      t.style.left = `${x}px`;
+      t.style.top = `${y}px`;
+      t.style.background = `radial-gradient(circle, ${['#ff4fd8', '#4ef7ff', '#ffe866'][Math.floor(Math.random() * 3)]}, transparent 70%)`;
+      trails.appendChild(t);
+      setTimeout(() => t.remove(), 800);
+    }
+
+    function randomNonsense() {
+      const lines = [
+        'The page is now emotionally invested in your posture.',
+        'A tiny goblin in the DOM has started taking notes.',
+        'This button is not a button. It is a commitment.',
+        'The cursor has become a little too confident.'
+      ];
+      nonsenseText.textContent = lines[Math.floor(Math.random() * lines.length)];
+      wildCard.textContent = `Unexpected thought: ${['the moon is judging you', 'your mouse is a tiny prophet', 'the scrollbar is a nervous system'][Math.floor(Math.random() * 3)]}`;
+      wildCard.classList.add('wobble');
+      setTimeout(() => wildCard.classList.remove('wobble'), 800);
+    }
+
+    function triggerChaos(amount, message, sound = 'beep') {
+      setChaos(chaos + amount);
+      copyLine.textContent = message;
+      playSound(sound);
+    }
+
+    function cycleTheme() {
+      themeIndex = (themeIndex + 1) % themePalettes.length;
+      const palette = themePalettes[themeIndex];
+      document.documentElement.style.setProperty('--bg1', palette.bg1);
+      document.documentElement.style.setProperty('--bg2', palette.bg2);
+      document.documentElement.style.setProperty('--accent', palette.accent);
+      document.documentElement.style.setProperty('--accent2', palette.accent2);
+      document.documentElement.style.setProperty('--accent3', palette.accent3);
+      triggerChaos(5, 'The room has changed clothes and is now slightly more smug.', 'beep');
+    }
+
+    function toggleRainbow() {
+      rainbowMode = !rainbowMode;
+      body.classList.toggle('rainbow', rainbowMode);
+      triggerChaos(6, rainbowMode ? 'The page has become a carnival with opinions.' : 'The carnival has packed up.', 'beep');
+    }
+
+    function spawnOrb() {
+      const orb = document.createElement('div');
+      orb.className = 'orb';
+      orb.dataset.label = ['glow', 'mood', 'flux', 'vibe'][Math.floor(Math.random() * 4)];
+      orb.style.left = `${Math.random() * (window.innerWidth - 120)}px`;
+      orb.style.top = `${Math.random() * (window.innerHeight - 120)}px`;
+      orb.style.background = `radial-gradient(circle at 30% 30%, ${['#fff','#ffe866','#4ef7ff','#ff4fd8'][Math.floor(Math.random() * 4)]}, transparent 70%)`;
+      document.body.appendChild(orb);
+      setTimeout(() => orb.remove(), 2600);
+      triggerChaos(4, 'An orb has appeared and is now judging the layout.', 'beep');
+    }
+
+    function shuffleCopy() {
+      copyLine.textContent = quoteBank[Math.floor(Math.random() * quoteBank.length)];
+      triggerChaos(3, 'The copy changed again. It is trying to be mysterious.', 'beep');
+    }
+
+    function surpriseMode() {
+      createConfetti(window.innerWidth / 2, 120);
+      body.classList.add('shake');
+      setTimeout(() => body.classList.remove('shake'), 500);
+      triggerChaos(10, 'You have activated maximum nonsense. Please enjoy the consequences.', 'beep');
+    }
+
+    function resetNonsense() {
+      body.className = '';
+      setChaos(0);
+      copyLine.textContent = 'The interface is currently being dramatic in a way that feels personal.';
+      nonsenseText.textContent = 'This section is here to remind you that the internet is a place where nobody is fully in control.';
+      wildCard.textContent = 'A floating thought appears. Sometimes it is useful. Sometimes it is a lie.';
+    }
+
+    document.querySelectorAll('.option-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const action = btn.dataset.action;
+        if (action === 'theme') cycleTheme();
+        if (action === 'rainbow') toggleRainbow();
+        if (action === 'orb') spawnOrb();
+        if (action === 'quote') shuffleCopy();
+        if (action === 'surprise') surpriseMode();
+        if (action === 'reset') resetNonsense();
+      });
+    });
+
+    mainBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      clickStreak += 1;
+      triggerChaos(8, 'The button has accepted your faith and is now slightly unwell.', 'beep');
+      createConfetti(e.clientX, e.clientY);
+      popText(e.clientX, e.clientY, 'BONK');
+      if (clickStreak >= 3) {
+        body.classList.add('shake');
+        setTimeout(() => body.classList.remove('shake'), 400);
+        triggerChaos(12, 'Secret one activated: the website believes it is your manager.', 'beep');
+        clickStreak = 0;
+      }
+    });
+
+    secondaryBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      triggerChaos(6, 'You pressed the second button. The page is now deeply offended.', 'beep');
+      createConfetti(e.clientX, e.clientY);
+      popText(e.clientX, e.clientY, 'NOPE');
+      document.documentElement.style.setProperty('--accent', '#ff6b6b');
+      setTimeout(() => document.documentElement.style.setProperty('--accent', '#ff4fd8'), 600);
+    });
+
+    document.addEventListener('mousemove', (e) => {
+      createTrail(e.clientX, e.clientY);
+      if (Math.random() > 0.94) {
+        randomNonsense();
+      }
+    });
+
+    document.addEventListener('mouseover', (e) => {
+      if (e.target.tagName === 'BUTTON') {
+        triggerChaos(1, 'A button is being hovered. This is not a neutral event.', 'beep');
+      }
+    });
+
+    document.addEventListener('click', () => {
+      if (Math.random() > 0.7) {
+        body.classList.add('glitch');
+        setTimeout(() => body.classList.remove('glitch'), 250);
+      }
+    });
+
+    document.addEventListener('scroll', () => {
+      const scrolled = window.scrollY / (document.body.scrollHeight - window.innerHeight);
+      if (scrolled > 0.7) {
+        triggerChaos(5, 'You scrolled too far. The page has started to narrate itself.', 'beep');
+      }
+      if (scrolled > 0.95) {
+        document.getElementById('easterThree').classList.add('show');
+      }
+    });
+
+    const konami = ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'b', 'a'];
+    let konamiIndex = 0;
+    document.addEventListener('keydown', (e) => {
+      if (e.key === konami[konamiIndex]) {
+        konamiIndex += 1;
+        if (konamiIndex === konami.length) {
+          konamiIndex = 0;
+          triggerChaos(15, 'Konami code entered. The page has become a tiny arcade machine with trust issues.', 'beep');
+          body.classList.add('shake');
+          setTimeout(() => body.classList.remove('shake'), 600);
+          document.getElementById('easterTwo').classList.add('show');
+        }
+      } else {
+        konamiIndex = 0;
+      }
+    });
+
+    let loadingProgress = 0;
+    const loadingSteps = [
+      'Preparing the nonsense...',
+      'Installing a suspicious amount of confidence...',
+      'Rewiring your expectations...',
+      'Done. Please enjoy the impending catastrophe.'
+    ];
+
+    const loadingInterval = setInterval(() => {
+      loadingProgress += 10;
+      loaderFill.style.width = `${loadingProgress}%`;
+      loadingText.textContent = loadingSteps[Math.min(loadingProgress / 10 - 1, loadingSteps.length - 1)] || loadingSteps[loadingSteps.length - 1];
+      if (loadingProgress >= 100) {
+        clearInterval(loadingInterval);
+        setTimeout(() => {
+          loadingScreen.classList.add('hidden');
+          setChaos(0);
+          copyLine.textContent = 'The interface is currently being dramatic in a way that feels personal.';
+        }, 500);
+      }
+    }, 240);
+
+    setInterval(() => {
+      randomNonsense();
+      if (Math.random() > 0.9) {
+        document.querySelectorAll('.mini-card').forEach((el) => el.classList.toggle('shake-el'));
+      }
+    }, 3000);
+
+    setInterval(() => {
+      if (chaos > 60) {
+        body.classList.add('glitch');
+        setTimeout(() => body.classList.remove('glitch'), 180);
+      }
+    }, 1400);
+  </script>
+</body>
+</html>
